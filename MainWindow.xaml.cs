@@ -23,6 +23,11 @@ public partial class MainWindow : Window
     [DllImport("dwmapi.dll")]
     private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS margins);
 
+    private void Barra_Mover(object sender, MouseButtonEventArgs e)
+{
+    try { DragMove(); } catch (InvalidOperationException) { }
+}
+
     // Paleta: nombre, color y opacidad sugerida al elegirlo
     private static readonly (string Nombre, string Hex, byte Alfa)[] Colores =
     {
@@ -210,16 +215,39 @@ public partial class MainWindow : Window
         AplicarColor(OpacidadSlider);
     }
 
-    // ---------- Mover la ventana ----------
-    private void Marco_Down(object sender, MouseButtonEventArgs e)
-    {
-        try { DragMove(); } catch (InvalidOperationException) { }
-    }
+    // ---------- Distinge entre el arrastre y abrir el explorador de archivos ----------
+private Point _inicioClic;
+private bool _arrastrando;
 
-    private void Barra_Mover(object sender, MouseButtonEventArgs e)
+private void Marco_Down(object sender, MouseButtonEventArgs e)
+{
+    _inicioClic = e.GetPosition(this);
+    _arrastrando = false;
+}
+
+private void Marco_Move(object sender, MouseEventArgs e)
+{
+    if (e.LeftButton != MouseButtonState.Pressed || _arrastrando) return;
+
+    var p = e.GetPosition(this);
+    if (Math.Abs(p.X - _inicioClic.X) > SystemParameters.MinimumHorizontalDragDistance ||
+        Math.Abs(p.Y - _inicioClic.Y) > SystemParameters.MinimumVerticalDragDistance)
     {
+        _arrastrando = true;
         try { DragMove(); } catch (InvalidOperationException) { }
     }
+}
+
+private void Marco_Up(object sender, MouseButtonEventArgs e)
+{
+    if (!_arrastrando)
+    {
+        MenuPopup.IsOpen = false;
+        PanelColor.IsOpen = false;
+        ElegirImagen();
+    }
+    _arrastrando = false;
+}
 
     // ---------- Barra superior animada ----------
     private void MostrarBarra(bool mostrar)
