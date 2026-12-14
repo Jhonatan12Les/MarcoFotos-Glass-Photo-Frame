@@ -110,20 +110,38 @@
             </Border>    
 
         <!-- Barra superior animada -->
-        <Border x:Name="Barra" Height="38" VerticalAlignment="Top"
-                Background="#40000000" Opacity="0"
-                MouseLeftButtonDown="Barra_Mover">
-            <Border.RenderTransform>
-                <TranslateTransform x:Name="BarraDesplazamiento" Y="-38"/>
-            </Border.RenderTransform>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource BotonBarra}" Tag="#40FFFFFF"
-                        Content="&#xE921;" Click="Minimizar_Click"/>
-                <Button Style="{StaticResource BotonBarra}" Tag="#E81123"
-                        Content="&#xE8BB;" Click="Cerrar_Click"/>
-            </StackPanel>
-        </Border>
+      <Border x:Name="Barra" Height="38" VerticalAlignment="Top"
+        Background="#40000000" Opacity="0"
+        MouseLeftButtonDown="Barra_Mover">
+    <Border.RenderTransform>
+        <TranslateTransform x:Name="BarraDesplazamiento" Y="-38"/>
+    </Border.RenderTransform>
 
+    <Grid>
+        <!-- Botones de girar (izquierda) -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+            <Button Style="{StaticResource BotonBarra}" Tag="#40FFFFFF"
+                    Content="&#xE7AD;" ToolTip="Girar a la izquierda"
+                    RenderTransformOrigin="0.5,0.5"
+                    Click="GirarIzquierda_Click">
+                <Button.RenderTransform>
+                    <ScaleTransform ScaleX="-1"/>
+                </Button.RenderTransform>
+            </Button>
+            <Button Style="{StaticResource BotonBarra}" Tag="#40FFFFFF"
+                    Content="&#xE7AD;" ToolTip="Girar a la derecha"
+                    Click="GirarDerecha_Click"/>
+        </StackPanel>
+
+        <!-- Minimizar y cerrar (derecha) -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Style="{StaticResource BotonBarra}" Tag="#40FFFFFF"
+                    Content="&#xE921;" Click="Minimizar_Click"/>
+            <Button Style="{StaticResource BotonBarra}" Tag="#E81123"
+                    Content="&#xE8BB;" Click="Cerrar_Click"/>
+        </StackPanel>
+    </Grid>
+</Border>
         <!-- Menú de opciones (clic derecho) -->
         <Popup x:Name="MenuPopup" Placement="MousePoint" StaysOpen="False"
                AllowsTransparency="True" PopupAnimation="Fade">

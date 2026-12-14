@@ -126,16 +126,43 @@ public partial class MainWindow : Window
         bmp.EndInit();
         bmp.Freeze();
 
-        Foto.Background = new ImageBrush(bmp) { Stretch = Stretch.UniformToFill };
-        Pista.Visibility = Visibility.Collapsed;
+        _imagenOriginal = bmp;
+        _giro = 0;
+        MostrarImagen();
     }
 
-    private void QuitarImagen()
-    {
-        Foto.Background = null;
-        Pista.Visibility = Visibility.Visible;
-    }
+private void QuitarImagen()
+{
+    _imagenOriginal = null;
+    _giro = 0;
+    Foto.Background = null;
+    Pista.Visibility = Visibility.Visible;
+}
 
+// Dibuja la imagen aplicando el giro actual
+private void MostrarImagen()
+{
+    if (_imagenOriginal is null) return;
+
+    BitmapSource fuente = _giro == 0
+        ? _imagenOriginal
+        : new TransformedBitmap(_imagenOriginal, new RotateTransform(_giro));
+
+    if (fuente.CanFreeze) fuente.Freeze();
+
+    Foto.Background = new ImageBrush(fuente) { Stretch = Stretch.UniformToFill };
+    Pista.Visibility = Visibility.Collapsed;
+}
+
+private void Girar(int grados)
+{
+    if (_imagenOriginal is null) return; // sin foto, no hay nada que girar
+    _giro = (_giro + grados + 360) % 360;
+    MostrarImagen();
+}
+
+private void GirarIzquierda_Click(object sender, RoutedEventArgs e) => Girar(-90);
+private void GirarDerecha_Click(object sender, RoutedEventArgs e) => Girar(90);
     // ---------- Panel de color ----------
     private void ConstruirPaleta()
     {
@@ -216,6 +243,9 @@ public partial class MainWindow : Window
     }
 
     // ---------- Distinge entre el arrastre y abrir el explorador de archivos ----------
+
+private BitmapSource? _imagenOriginal;
+private int _giro; // 0, 90, 180 o 270 grados
 private Point _inicioClic;
 private bool _arrastrando;
 
